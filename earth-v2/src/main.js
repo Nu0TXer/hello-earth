@@ -89,7 +89,7 @@
     const back=birth==null?'返回当日概览':'返回出生时刻';
     $('return').querySelector('span').textContent=back;
     txt('toOrigin',back);
-    txt('demo',(!edited?'示例 · ':'')+(birth==null?'出生时刻未知，默认以 '+origin.time+' 演示':'出生时刻 '+origin.time+' · '+origin.utc)+'　'+(typeof p.zone==='number'?'固定时差':p.zone));
+    txt('demo',(!edited?'示例 · ':'')+(birth==null?'出生时刻未知，默认以 '+origin.time+' 演示':'出生时刻 '+origin.time+' · '+origin.utc)+'　'+Chrono.zoneLabel(p.zone));
     txt('point',p.name);txt('since',label(iso)+'　/　'+p.name);
     txt('sceneDate',p.name+'　'+label(iso));
     for(const id of ['rise','set']){

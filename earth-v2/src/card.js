@@ -12,7 +12,7 @@ const Card=(()=>{
     // Regenerate privacy illustrations. No hidden text, EXIF fields, weekday, lunar data or counts.
     const when=hideYear?Date.parse('2000'+iso.slice(4)+'T'+local.time+':00Z')-local.offset*3600000:ms;
     const site=hidePlace?{lat:0,lon:0,zone:0}:place;
-    const zone=hidePlace||hideYear||typeof place.zone==='number'?local.utc:place.zone+'   '+local.utc;
+    const zone=hidePlace||hideYear||typeof place.zone==='number'?local.utc:Chrono.zoneLabel(place.zone)+'   '+local.utc;
     const title=(hideYear?iso.slice(5):iso).replaceAll('-','  ·  ');
     const name=hidePlace?'地球':place.name==='自选地点'?Math.abs(place.lat).toFixed(2)+(place.lat<0?'°S  ':'°N  ')+Math.abs(place.lon).toFixed(2)+(place.lon<0?'°W':'°E'):place.name;
     const c=document.createElement('canvas');c.width=1080;c.height=1500;

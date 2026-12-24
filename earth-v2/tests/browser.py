@@ -31,6 +31,7 @@ def setup(width, height, reduced=False, offline=True, scale=1):
     assert p.title()=='Hello, Earth · 初见地球'
     assert p.input_value('#birthday')=='2000-01-01' and not p.input_value('#birth')
     assert p.inner_text('#stamp')=='北京 · 2000.01.01 · 星期六'
+    assert p.inner_text('#demo').endswith('北京时间') and 'Asia/Shanghai' not in p.inner_text('#demo')
     assert p.inner_text('#point')=='北京' and p.inner_text('#looking').startswith('北京')
     assert '北京' in p.inner_text('#whereWhen') and '北京' in p.inner_text('#weather')
     assert '2000.01.01' in p.inner_text('#whereWhen')
@@ -133,7 +134,7 @@ def archive_checks():
             assert ''.join(runs[:3])=='Hello, Earth' and runs[3]=='初见地球',runs
             labels=' '.join(runs)
             assert ('光照模拟' if kind=='earthCard' else '亮星投影') in labels
-            assert all(k in labels for k in [hour,'汕头','UTC+08:00','2006','20 周岁','出生时刻']),labels
+            assert all(k in labels for k in [hour,'汕头','北京时间','UTC+08:00','2006','20 周岁','出生时刻']),labels
             saved.add(png(p))
         if hour=='21:00':
             p.check('#noAge')
@@ -145,7 +146,7 @@ def archive_checks():
                 p.evaluate('window.cardLabels=[]')
                 p.click('#'+kind)
                 labels=' '.join(p.evaluate('window.cardLabels'))
-                assert all(k not in labels for k in ['2006','汕头','116.68','周岁','星期','月相','照亮','2026','Asia/Shanghai']), labels
+                assert all(k not in labels for k in ['2006','汕头','116.68','周岁','星期','月相','照亮','2026','Asia/Shanghai','北京时间']), labels
                 assert all(k in labels for k in [hour,'UTC+08:00','隐私示意'])
                 saved.add(png(p))
         p.click('#closeCard')
@@ -172,6 +173,7 @@ def archive_checks():
     print('A · offline canvas, unknown time, six PNG files and privacy checks OK',flush=True)
     p.fill('#birth','')
     p.select_option('#where',label='伦敦')
+    assert ss('#demo').endswith('Europe/London')
     for iso,rise,utc in [('2006-07-01','04:47','+01:00'),('2006-01-01','08:06','+00:00')]:
         p.fill('#birthday',iso)
         assert ss('#rise')==rise and ss('#utc')=='UTC'+utc
@@ -186,6 +188,7 @@ def archive_checks():
     p.select_option('#fold','1')
     assert ss('#utc')=='UTC+00:00'
     p.select_option('#where',label='自定义');p.fill('#zone','5.75')
+    assert ss('#demo').endswith('固定时差')
     p.fill('#birth','00:03')
     assert ss('#utc')=='UTC+05:45' and ss('#showHour')=='00:03'
     print('B · DST transitions and manual offsets OK',flush=True)

@@ -1298,6 +1298,11 @@ const Chrono = (() => {
     ['布宜诺斯艾利斯',-34.6,-58.45,'America/Argentina/Buenos_Aires']
   ].map(([name,lat,lon,zone='Asia/Shanghai'])=>Object.freeze({name,lat,lon,zone}));
 
+  // Display names only. Calendar exports and time calculations use the original IANA zone.
+  function zoneLabel(zone) {
+    if(typeof zone==='number') return '固定时差';
+    return zone==='Asia/Shanghai'?'北京时间':zone;
+  }
   const formats=new Map();
   const pad=n=>String(n).padStart(2,'0');
   const dateAt=t=>new Date(t).toISOString().slice(0,10);
@@ -1536,7 +1541,7 @@ const Chrono = (() => {
     }
     return {rises,sets};
   }
-  return Object.freeze({cities:Object.freeze(cities),resolve,local,clock,day,sun:model.sun,age,stats,count});
+  return Object.freeze({cities:Object.freeze(cities),zoneLabel,resolve,local,clock,day,sun:model.sun,age,stats,count});
 })();
 if(typeof module!=='undefined'&&module.exports) module.exports=Chrono;
 
@@ -2933,7 +2938,7 @@ const Card=(()=>{
     // Regenerate privacy illustrations. No hidden text, EXIF fields, weekday, lunar data or counts.
     const when=hideYear?Date.parse('2000'+iso.slice(4)+'T'+local.time+':00Z')-local.offset*3600000:ms;
     const site=hidePlace?{lat:0,lon:0,zone:0}:place;
-    const zone=hidePlace||hideYear||typeof place.zone==='number'?local.utc:place.zone+'   '+local.utc;
+    const zone=hidePlace||hideYear||typeof place.zone==='number'?local.utc:Chrono.zoneLabel(place.zone)+'   '+local.utc;
     const title=(hideYear?iso.slice(5):iso).replaceAll('-','  ·  ');
     const name=hidePlace?'地球':place.name==='自选地点'?Math.abs(place.lat).toFixed(2)+(place.lat<0?'°S  ':'°N  ')+Math.abs(place.lon).toFixed(2)+(place.lon<0?'°W':'°E'):place.name;
     const c=document.createElement('canvas');c.width=1080;c.height=1500;
@@ -3110,7 +3115,7 @@ const Card=(()=>{
     const back=birth==null?'返回当日概览':'返回出生时刻';
     $('return').querySelector('span').textContent=back;
     txt('toOrigin',back);
-    txt('demo',(!edited?'示例 · ':'')+(birth==null?'出生时刻未知，默认以 '+origin.time+' 演示':'出生时刻 '+origin.time+' · '+origin.utc)+'　'+(typeof p.zone==='number'?'固定时差':p.zone));
+    txt('demo',(!edited?'示例 · ':'')+(birth==null?'出生时刻未知，默认以 '+origin.time+' 演示':'出生时刻 '+origin.time+' · '+origin.utc)+'　'+Chrono.zoneLabel(p.zone));
     txt('point',p.name);txt('since',label(iso)+'　/　'+p.name);
     txt('sceneDate',p.name+'　'+label(iso));
     for(const id of ['rise','set']){

@@ -20,6 +20,11 @@ const Chrono = (() => {
     ['布宜诺斯艾利斯',-34.6,-58.45,'America/Argentina/Buenos_Aires']
   ].map(([name,lat,lon,zone='Asia/Shanghai'])=>Object.freeze({name,lat,lon,zone}));
 
+  // Display names only. Calendar exports and time calculations use the original IANA zone.
+  function zoneLabel(zone) {
+    if(typeof zone==='number') return '固定时差';
+    return zone==='Asia/Shanghai'?'北京时间':zone;
+  }
   const formats=new Map();
   const pad=n=>String(n).padStart(2,'0');
   const dateAt=t=>new Date(t).toISOString().slice(0,10);
@@ -258,6 +263,6 @@ const Chrono = (() => {
     }
     return {rises,sets};
   }
-  return Object.freeze({cities:Object.freeze(cities),resolve,local,clock,day,sun:model.sun,age,stats,count});
+  return Object.freeze({cities:Object.freeze(cities),zoneLabel,resolve,local,clock,day,sun:model.sun,age,stats,count});
 })();
 if(typeof module!=='undefined'&&module.exports) module.exports=Chrono;
