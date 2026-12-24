@@ -1,0 +1,11 @@
+{
+  "name": "hello-earth",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Hello, Earth · 初见地球，生日那天的光照与星空。",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test",
+    "preview": "python -m http.server 8765 --bind 127.0.0.1 --directory earth-v2/dist"
+  }
+}

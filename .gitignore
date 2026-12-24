@@ -1,0 +1,12 @@
+*.zip
+*.log
+__pycache__/
+.review/
+/.venv/
+/.env
+.env.*
+/*.txt
+/*.html
+!/Hello, Earth.html
+/unpack.cjs
+/earth-v2/*.html

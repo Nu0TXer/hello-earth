@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#050d18">
+<title>Hello, Earth · 初见地球</title>
+<meta name="description" content="回到你出生的那一天，沿着故乡的晨昏，重看那一夜的星空。探索地球光照、月相和下一次值得抬头的天象。">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230e2848' stroke='%23ffd899'/%3E%3Cpath d='M16 2a14 14 0 1 1 0 28Q26 20 16 2' fill='%23ffd899'/%3E%3C/svg%3E">
+<style>/*CSS*/</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><defs>
+<symbol id="orbit" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-34 20 20)"/><circle fill="currentColor" cx="35.8" cy="8.8" r="2"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3V16M6 10l6 6 6-6M4 16v5h16v-5"/></symbol>
+<symbol id="date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="ret" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M1 12h5m12 0h5M12 1v5m0 12v5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="dawn" viewBox="0 0 40 40"><path d="M3 29h34M8 34h24M12 25a8 8 0 0 1 16 0M20 13V3m-4 4 4-4 4 4M5 13l5 5m20 0 5-5M2 24h5m26 0h5"/></symbol>
+<symbol id="dusk" viewBox="0 0 40 40"><path d="M3 29h34M8 34h24M12 25a8 8 0 0 1 16 0M20 13V3m-4 6 4 4 4-4M5 13l5 5m20 0 5-5M2 24h5m26 0h5"/></symbol>
+
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q22.3 12 21 13L8 21Q6 22 6 20Z" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M3 3v6h6M3 9a9 9 0 1 1 .5 7"/></symbol>
+<symbol id="crescent" viewBox="0 0 24 24"><path d="M10 3a9.2 9.2 0 1 0 11 11A8 8 0 0 1 10 3ZM18 2v6m-3-3h6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 1Q13 11 23 12 13 13 12 23 11 13 1 12 11 11 12 1Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="5" ry="10"/><path d="M2 12h20"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3l6-6M3 12l6 6"/></symbol>
+</defs></svg>
+<div class="backdrop"><canvas id="stars" aria-hidden="true"></canvas></div>
+<header class="wrap"><a href="#top" class="brand" aria-label="生日观测手记 · Hello, Earth · 初见地球，回到顶部"><svg aria-hidden="true"><use href="#orbit"/></svg><span class="journal">生日观测手记</span><span class="wordmark" lang="en">Hello<span>,</span> <i>Earth</i></span></a>
+<nav><a href="#observations">星空与月相</a><a href="#past">科学年鉴</a><a href="#later">未来天象</a></nav>
+<button class="outline" id="save"><svg><use href="#down"/></svg>保存纪念卡</button></header>
+<main class="wrap" id="top">
+
+<section class="hero" id="hero" aria-label="一日回放">
+<div class="intro">
+<div id="setup">
+<hgroup class="titleGroup">
+<h1 lang="en">Hello<span>,</span> <i>Earth</i></h1>
+<p class="subtitle">初见地球<svg aria-hidden="true"><use href="#spark"/></svg></p>
+</hgroup>
+<p class="lead">回到你出生的那一天，看故乡从晨光走入星夜。</p>
+<form id="controls" autocomplete="off" novalidate>
+<div class="fields">
+<label>出生日期<span class="input"><input id="birthday" type="date" required min="1900-01-01" value="2006-08-12"></span></label>
+<label>出生地<span class="input"><svg><use href="#pin"/></svg><select id="where"></select></span></label>
+<label class="birthLabel">出生时间 <small>选填</small><span class="input"><input id="birth" type="time" step="60"></span></label>
+</div>
+<div class="fields" hidden id="custom"><label>纬度 °N<input type="number" required min="-90" max="90" id="latitude" step="any" value="23.35"></label>
+<label>经度 °E<input type="number" required min="-180" max="180" step="any" id="longitude" value="116.68"></label>
+<label>UTC 时差 / 时<input type="number" required min="-12" max="14" step=".25" id="zone" value="8"></label></div>
+
+<label id="disambiguation" hidden>这个时间出现了两次，请选择对应的时区<select id="fold"></select></label>
+<p role="alert" id="invalid" hidden></p>
+<div class="cta"><button class="primary" type="submit" id="start"><svg><use href="#play"/></svg>回到这一天</button>
+<button class="skyBtn" id="look" type="button"><svg><use href="#crescent"/></svg>看当晚星空</button></div>
+<p class="quiet" id="demo"></p>
+</form></div>
+<div id="story" hidden>
+<button class="back" id="return"><svg><use href="#back"/></svg><span></span></button>
+<div class="kicker"><i></i><span id="sceneDate"></span><span id="sceneTime"></span></div>
+<h2 id="scene"></h2>
+<p id="narrative"></p>
+<div id="keyStars"><div id="picks"></div><p class="reading" aria-live="polite" id="guide"></p></div>
+<a id="next" href="#later" hidden><span>下一场精选</span><strong id="nextTitle"></strong><small id="nextTime"></small></a>
+<div class="transport"><button id="toggle" class="primary"></button><button id="replay"><svg><use href="#again"/></svg>重播</button><button id="skip">跳过回放</button><button id="storySave"><svg><use href="#down"/></svg>保存纪念卡</button></div>
+</div>
+</div>
+<div class="cosmos">
+<div class="orbital">
+<div class="dial" aria-hidden="true"><i class="spot"></i><i class="spot"></i></div>
+<div class="planet"><canvas id="world" width="640" height="640" role="img" aria-label="可拖动地球，方向键旋转，双击归位" tabindex="0"></canvas>
+<div id="locator"><span id="point"></span></div></div>
+<canvas id="skyHero" width="540" height="540" aria-label="当地星图，点击亮星可查看方位" role="img" aria-hidden="true"></canvas>
+</div>
+<div class="tools"><button id="reset" title="将出生地移回画面中央" aria-label="地球归位"><svg><use href="#ret"/></svg></button><button id="view" hidden></button></div>
+<div class="hint" id="simulation">按当日天文位置模拟光照，云层和灯光为示意</div>
+</div>
+</section>
+<section class="timebar" aria-label="当地时刻">
+<div class="readout"><div><output for="hour" id="showHour" aria-live="off"></output><span id="utc"></span></div><div id="stamp"></div></div>
+<div class="scrub">
+<div class="track"><canvas aria-hidden="true" id="path"></canvas><div class="cursorFrame" aria-hidden="true"><i id="cursor"></i></div>
+<input id="hour" type="range" min="0" max="1439" step="1" value="0" aria-label="调整当地时刻，方向键每次一分钟"></div>
+<div id="marks"></div></div>
+<div class="metrics"><div id="height"></div><div id="length"></div><label class="reduce"><input type="checkbox" id="reduce">减少动态效果</label></div>
+</section>
+<section id="count" class="rule">
+<div class="labelrow"><span class="kicker" id="since"></span><small id="today"></small></div>
+<div class="counts">
+<div><svg><use href="#orbit"/></svg><div><p>已走过的日历天数</p><b id="days"></b> 天</div></div>
+<div><svg><use href="#dawn"/></svg><div><p>日出约</p><b id="rises"></b> 次</div></div>
+<div><svg><use href="#dusk"/></svg><div><p>日落约</p><b id="sets"></b> 次</div></div>
+</div>
+<p id="earthDay"></p><div class="fine" id="footnote"></div>
+</section>
+<section class="chapter" id="observations">
+<div class="kicker"><i></i> 01 &nbsp; / &nbsp; THE SKY</div>
+<div class="sectionHead first"><h2>那一天的天空</h2><button class="textBtn" id="toOrigin"></button></div><p id="whereWhen" class="sub"></p>
+<div class="heavens">
+<div class="lunar">
+<div class="moonbody"><canvas role="img" aria-label="月亮受光面示意图" id="moon"></canvas>
+<div><h3 id="phase"></h3><p id="illum"></p><p id="mooninfo"></p><small>月面方向为示意</small></div></div>
+<div class="horiz"><div>日出 <b id="rise"></b></div><div>日落 <b id="set"></b></div></div>
+<div class="weather"><h3>当天的天气</h3><p id="weather" aria-live="polite"></p>
+<button id="meteo" class="outline">查询天气 ↗</button> <a id="raw" class="source" target="_blank" rel="noopener noreferrer" hidden>打开原始数据 ↗</a>
+<details id="paste" hidden><summary>离线导入查询结果</summary><p>在能联网的设备上打开原始数据，把返回的 JSON 放在这里。</p><textarea id="weatherjson" aria-label="天气 JSON"></textarea><button id="usejson" class="outline">读取天气</button></details>
+</div></div>
+<div class="night"><canvas id="chart" role="img" aria-label="所选时刻的亮星投影图"></canvas>
+<div class="clock"><output id="skyHour" for="skytime" aria-live="off"></output><input id="skytime" aria-label="调节星空和月相的本地时间" type="range" min="0" max="1439" step="1" value="0"></div>
+<div id="chartStars"></div><p id="starDetail" aria-live="polite"></p><p id="visibility"></p></div></div>
+</section>
+<section class="chapter" id="past">
+<div class="kicker"><i></i> 02 &nbsp; / &nbsp; HUMAN DISCOVERY</div>
+<h2><span id="year"></span>，人类走到了哪里</h2>
+<p class="sub" id="yearintro"></p><div id="discover" class="list"></div>
+<div class="sectionHead"><h3>后来才走进生活的技术</h3><button class="textBtn" id="switchTech">展开全部 ↓</button></div>
+<p class="fine">按首次发布、商用或其他标注的里程碑筛选。部分技术在此之前就有原型。</p>
+<div id="technologies" class="list"></div></section>
+
+<section class="chapter" id="later"><div class="kicker"><i></i> 03 &nbsp; / &nbsp; LOOKING AHEAD</div>
+<div class="sectionHead first"><h2>下一次，抬头见</h2>
+<label class="observe">当前观测地<select id="observer"></select></label></div>
+<div class="fields" hidden id="obsCustom"><label>纬度 °N<input type="number" required min="-90" max="90" id="o_latitude" step="any" value="23.35"></label>
+<label>经度 °E<input type="number" required min="-180" max="180" step="any" id="o_longitude" value="116.68"></label>
+<label>UTC 时差 / 时<input type="number" required min="-12" max="14" step=".25" id="o_zone" value="8"></label></div>
+
+<p id="obsError" role="alert" hidden></p>
+<p class="sub" id="looking"></p><div id="future"></div>
+</section>
+<footer class="rule"><details><summary>关于 <span lang="en">Hello, Earth</span> · 初见地球 &nbsp; ＋</summary>
+<p>海岸线取自 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>。光照基于所选时刻，地表颜色、灯光、云层和背景星野为艺术示意，未使用当天卫星影像。</p>
+<p>城市采用中心附近坐标和设备上的 IANA 历史时区数据。日期从 1900 年起，历史规则可能因设备版本而异。自定义时差固定，不自动切换夏令时。时间轴按真实经过的分钟等距显示。日出、日落以太阳中心高度 −0.833° 为准，入夜指太阳下降至 −6° 的民用暮光终点。升落时刻按分钟取近似值。<a href="https://aa.usno.navy.mil/faq/RST_defs" target="_blank" rel="noreferrer">美国海军天文台说明 ↗</a></p>
+<p>星图采用 300 颗亮星的近似星表，北上东左，中心为天顶。恒星与日月高度未加大气折射，月球已计视差。月面纹理与方向仅为示意。实际可见性还取决于云层、遮挡和光污染。<a href="https://hk.space.museum/sc/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-bright-stars.html" target="_blank" rel="noreferrer">亮星中英对照 ↗</a></p>
+<p>本页在设备上计算，不保存生日、出生时间或坐标。仅在主动查询天气后，向 <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo</a> 发送所需的 UTC 日期范围与坐标。历史再分析与近期模型均为网格估计，按出生地时区汇总。</p>
+<p>观测日食务必遵循 <a target="_blank" rel="noreferrer" href="https://science.nasa.gov/eclipses/safety/">NASA 安全指引 ↗</a>，不要直接看太阳。</p>
+</details><a href="#top">回到地球 ↑</a></footer></main>
+<dialog id="postcard" aria-label="纪念卡预览">
+<div class="cardType"><button id="earthCard" aria-pressed="true">地球版</button><button id="skyCard" aria-pressed="false">星图版</button></div>
+<img id="memory" alt="纪念卡预览">
+<div class="privacy"><label><input type="checkbox" id="noYear">隐藏年份</label><label><input type="checkbox" id="noPlace">隐藏地点</label><label><input type="checkbox" id="noAge">隐藏年龄</label></div>
+<p class="fine" id="privacyNote"></p>
+<div><button class="outline" id="closeCard">关闭</button><a class="primary" id="cardLink" download="hello-earth.png">下载图片 ↓</a></div>
+<p class="fine">手机可长按图片保存。图片只在此设备上生成。</p>
+</dialog>
+<script>/*APP*/</script></body></html>
