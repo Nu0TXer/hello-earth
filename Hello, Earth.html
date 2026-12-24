@@ -680,8 +680,8 @@ dialog .cardType{margin-top:0;gap:0}
 <label>出生地<span class="input"><svg><use href="#pin"/></svg><select id="where"></select></span></label>
 <label class="birthLabel">出生时间 <small>选填</small><span class="input"><input id="birth" type="time" step="60"></span></label>
 </div>
-<div class="fields" hidden id="custom"><label>纬度 °N<input type="number" required min="-90" max="90" id="latitude" step="any" value="23.35"></label>
-<label>经度 °E<input type="number" required min="-180" max="180" step="any" id="longitude" value="116.68"></label>
+<div class="fields" hidden id="custom"><label>纬度 °N<input type="number" required min="-90" max="90" id="latitude" step="any" value="39.90"></label>
+<label>经度 °E<input type="number" required min="-180" max="180" step="any" id="longitude" value="116.41"></label>
 <label>UTC 时差 / 时<input type="number" required min="-12" max="14" step=".25" id="zone" value="8"></label></div>
 
 <label id="disambiguation" hidden>这个时间出现了两次，请选择对应的时区<select id="fold"></select></label>
@@ -755,8 +755,8 @@ dialog .cardType{margin-top:0;gap:0}
 <section class="chapter" id="later"><div class="kicker"><i></i> 03 &nbsp; / &nbsp; LOOKING AHEAD</div>
 <div class="sectionHead first"><h2>下一次，抬头见</h2>
 <label class="observe">当前观测地<select id="observer"></select></label></div>
-<div class="fields" hidden id="obsCustom"><label>纬度 °N<input type="number" required min="-90" max="90" id="o_latitude" step="any" value="23.35"></label>
-<label>经度 °E<input type="number" required min="-180" max="180" step="any" id="o_longitude" value="116.68"></label>
+<div class="fields" hidden id="obsCustom"><label>纬度 °N<input type="number" required min="-90" max="90" id="o_latitude" step="any" value="39.90"></label>
+<label>经度 °E<input type="number" required min="-180" max="180" step="any" id="o_longitude" value="116.41"></label>
 <label>UTC 时差 / 时<input type="number" required min="-12" max="14" step=".25" id="o_zone" value="8"></label></div>
 
 <p id="obsError" role="alert" hidden></p>
@@ -1281,8 +1281,8 @@ const Chrono = (() => {
   'use strict';
   const DAY=86400000, HOUR=3600000;
   const cities = [
-    ['汕头',23.35,116.68], ['广州',23.13,113.26], ['潮州',23.66,116.62],
-    ['揭阳',23.55,116.37], ['深圳',22.54,114.06], ['北京',39.9,116.41],
+    ['北京',39.9,116.41], ['汕头',23.35,116.68], ['广州',23.13,113.26],
+    ['潮州',23.66,116.62], ['揭阳',23.55,116.37], ['深圳',22.54,114.06],
     ['上海',31.23,121.47], ['南京',32.06,118.8], ['杭州',30.27,120.16],
     ['武汉',30.59,114.31], ['长沙',28.23,112.94], ['西安',34.34,108.94],
     ['成都',30.57,104.07], ['重庆',29.56,106.55], ['福州',26.08,119.3],

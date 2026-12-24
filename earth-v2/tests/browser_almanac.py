@@ -96,6 +96,8 @@ with sync_playwright() as p:
         page.goto(target)
         assert page.locator('#birthday').input_value()=='2000-01-01'
         assert '2000-01-01' in page.inner_text('#yearintro')
+        assert '北京' in page.inner_text('#yearintro')
+        page.locator('#where').select_option(label='汕头')
         page.locator('#birthday').fill('2006-08-12')
         page.locator('#discover .era-day article').first.wait_for()
         assert '06:15' in page.inner_text('#discover .era-day') and '2006-08-11 22:15 UTC' in page.inner_text('#discover .era-day')

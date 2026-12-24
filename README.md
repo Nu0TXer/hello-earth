@@ -4,7 +4,7 @@
 
 回到你出生的那一天，看故乡从晨光走入星夜。
 
-![Hello, Earth 首页，汕头上空的一日光照模拟](earth-v2/docs/screens/desktop.png)
+![Hello, Earth 首页，北京上空的一日光照模拟](earth-v2/docs/screens/desktop.png)
 
 在线体验请点击仓库右侧的 **Website** 链接。也可以下载 [Hello, Earth.html](Hello%2C%20Earth.html) 并双击离线打开。输入出生日期和地点，选填当地时刻，点击「回到这一天」。拖动时间轴，看晨昏线掠过城市，再从当晚的星图里认出一颗亮星。
 
