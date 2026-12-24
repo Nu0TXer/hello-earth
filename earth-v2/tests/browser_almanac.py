@@ -94,6 +94,9 @@ with sync_playwright() as p:
         page.on("pageerror",lambda e:errs.append(str(e)))
         page.on("request",lambda r:logs.append(r.resource_type) if r.url.startswith("https:") else None)
         page.goto(target)
+        assert page.locator('#birthday').input_value()=='2000-01-01'
+        assert '2000-01-01' in page.inner_text('#yearintro')
+        page.locator('#birthday').fill('2006-08-12')
         page.locator('#discover .era-day article').first.wait_for()
         assert '06:15' in page.inner_text('#discover .era-day') and '2006-08-11 22:15 UTC' in page.inner_text('#discover .era-day')
         assert 'EC2' in page.inner_text('#technologies')

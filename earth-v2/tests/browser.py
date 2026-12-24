@@ -29,6 +29,11 @@ def setup(width, height, reduced=False, offline=True, scale=1):
     p.wait_for_function("document.querySelector('#showHour').textContent==='16:30'")
     p.wait_for_timeout(420)
     assert p.title()=='Hello, Earth · 初见地球'
+    assert p.input_value('#birthday')=='2000-01-01' and not p.input_value('#birth')
+    assert '2000.01.01 · 星期六' in p.inner_text('#stamp')
+    assert '2000.01.01' in p.inner_text('#whereWhen')
+    assert '2000-01-01' in p.inner_text('#weather')
+    assert p.inner_text('#rise')=='06:55' and p.inner_text('#set')=='17:38'
     assert p.locator('h1').text_content()=='Hello, Earth'
     assert p.locator('h1 + .subtitle').text_content()=='初见地球'
     if width<=820:
@@ -88,9 +93,17 @@ def archive_checks():
     p=setup(1440,900)
     ss=p.inner_text
     assert '出生时刻未知' in ss('#demo')
-    assert ss('#rise')=='05:48' and ss('#set')=='18:49'
     assert ss('#showHour')==ss('#skyHour')=='16:30'
     screenshot(p,'desktop')
+    p.click('#look')
+    p.locator('#picks button').first.click()
+    p.wait_for_timeout(1100)
+    assert '2000.01.01' in ss('#sceneDate') and ss('#skyHour')=='21:00'
+    screenshot(p,'starmap')
+    p.click('#return')
+    # The summer regression case must be independent of the public demo date.
+    p.fill('#birthday','2006-08-12')
+    assert ss('#rise')=='05:48' and ss('#set')=='18:49'
     # Observe only text drawn on our disposable test card canvases to verify all privacy combinations.
     p.evaluate("""()=>{const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;
       window.cardLabels=[];
@@ -150,7 +163,6 @@ def archive_checks():
     assert ss('#showHour')==ss('#skyHour')=='21:00' and p.is_visible('#picks')
     p.locator('#picks button').first.click()
     assert '织女星' in ss('#guide') and '仰角' in ss('#guide')
-    screenshot(p,'starmap')
     p.click('#return')
     assert ss('#showHour')==ss('#skyHour')=='17:00'
     assert not p.is_visible('#story')
@@ -241,9 +253,9 @@ def mobile_checks():
     p.wait_for_timeout(300)
     assert first==screen('#showHour')
     p.tap('#toggle')
-    assert screen('#showHour')=='05:48'
+    assert screen('#showHour')=='06:55' and '2000.01.01' in screen('#sceneDate')
     p.tap('#marks .noon')
-    assert screen('#showHour')=='12:18'
+    assert screen('#showHour')=='12:16'
     p.wait_for_timeout(360)
     rect=p.locator('#world').bounding_box()
     assert 'pan-y' in p.locator('#world').evaluate('el=>getComputedStyle(el).touchAction')
@@ -271,6 +283,7 @@ def mobile_checks():
     p.locator('#picks button').first.tap()
     assert '仰角' in screen('#guide')
     p.tap('#storySave');p.tap('#skyCard')
+    assert '2000' in p.get_attribute('#memory','alt')
     assert p.locator('#memory').evaluate('img=>img.complete&&img.naturalWidth===1080')
     screenshot(p,'postcard')
     p.tap('#closeCard');p.tap('#return')
@@ -316,7 +329,7 @@ def real_time():
     frames=p.evaluate('historyFrames')
     times=[t for _,t in frames]
     assert 12<=elapsed<=18 and len(times)>60 and times==sorted(times),(elapsed,len(times))
-    assert all(t in times for t in ['05:48','12:00','12:18','18:49','21:00'])
+    assert all(t in times for t in ['06:55','12:00','12:16','17:38','18:03','21:00'])
     assert p.inner_text('#skyHour')=='21:00'
     p.keyboard.press('Escape')
     assert p.inner_text('#skyHour')=='12:00'
@@ -341,6 +354,7 @@ def hosting():
         try:
             p=setup(1280,800,True,False)
             p.reload()
+            assert p.input_value('#birthday')=='2000-01-01'
             p.click('#start');p.click('#skip')
             assert p.url==BASE and p.is_visible('#next')
             assert p.evaluate('localStorage.length===0&&sessionStorage.length===0')
