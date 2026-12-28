@@ -1,0 +1,12 @@
+#atlas #aPanel [data-m=body] {display:block;min-height:110px;width:100%;resize:vertical;line-height:1.65;cursor:text}
+#atlas #aPanel [data-m=err] {color:#ffc098}
+#atlas #aPanel :is([data-m=report],[data-m=why],[data-m=message]) {white-space:pre-line}
+#atlas #aPanel [data-m=status]:empty,#atlas #aPanel [data-m=result]:empty {display:none}
+#atlas #aPanel .memCheck {display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer;line-height:1.6}
+#atlas #aPanel .memCheck input {flex:none;width:16px;height:16px;margin:3px 0 0;accent-color:#ffdaa9}
+#atlas #aPanel .memCuts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#atlas #aPanel .memCuts button {white-space:normal;font-size:12px;padding:7px 3px;min-height:34px}
+#atlas #aPanel [data-m=clock] {font-variant-numeric:tabular-nums;color:#ffdaa9}
+#atlas #aPanel [data-m] {min-width:0;max-width:100%}
+#atlas #aPanel [data-m] input:not([type=range]) {max-width:100%}
+#atlas #aPanel :is([data-m=first],[data-m=second]) {text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

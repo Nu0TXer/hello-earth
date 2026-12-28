@@ -195,6 +195,25 @@ const Astro = (() => {
     const index=(Math.abs(diff-nearest*90)<7 ? nearest*2 : Math.floor(diff/90)*2+1)%8;
     return {phase:names[index],lit:(1+Math.cos(i))/2,age:Math.max(0,d-newMoon),waxing:diff<180};
   }
+  // SPICE PCK 00011, BODY3_NUT_PREC_ANGLES and BODY301_NUT_PREC_RA/DEC.
+  // Offsets in degrees, rates per Julian century. Only pole terms are needed.
+  const poleTerms=[
+    [125.045,-1935.5364525,-3.8787,1.5419],[250.089,-3871.072905,-.1204,.0239],
+    [260.008,475263.3328725,.07,-.0278],[176.625,487269.629985,-.0172,.0068],
+    [311.589,964468.49931,.0072,-.0029],[134.963,477198.869325,0,.0009],
+    [15.134,-5806.6093575,-.0052,.0008],[25.053,473327.79642,.0043,-.0009]
+  ];
+  function lunarPole(d){
+    const t=d/36525;
+    let ra=269.9949+.0031*t,dec=66.5392+.0130*t;
+    for(const [a,b,x,y] of poleTerms){ra+=x*sin(a+b*t);dec+=y*cos(a+b*t)}
+    return {ra,dec};
+  }
+  // Screen rotation from the right towards the bottom, in local horizon coordinates.
+  function limb(az,alt,q){
+    const da=q.az-az;
+    return Math.atan2(sin(alt)*cos(q.alt)*cos(da)-cos(alt)*sin(q.alt),cos(q.alt)*sin(da));
+  }
   function snapshot(ms,{lat,lon}) {
     const d=ms/86400000-10957.5;
     const sidereal=siderealAt(d,+lon);
@@ -202,7 +221,10 @@ const Astro = (() => {
     const moon=positionMoon(d), sun=positionSun(d), m=project(moon), s=project(sun);
     const entries=stars.map(([ra,de,mag,type],i)=>({...project(precess(ra,de)),mag,type,id:i+1,name:labels[i+1]}));
     const moonAlt=atan(sin(m.alt)-6371/moon.distance,cos(m.alt));
-    const info={ms,...moonPhase(d,sun,moon),sunAlt:s.alt,sunAz:s.az,
+    const pole=lunarPole(d);
+    const moonRoll=limb(m.az,moonAlt,project(precess(pole.ra,pole.dec)))+Math.PI/2;
+    const brightLimb=limb(m.az,moonAlt,s);
+    const info={ms,...moonPhase(d,sun,moon),sunAlt:s.alt,sunAz:s.az,moonRoll,brightLimb,
       moonAlt, moonAz:m.az,sidereal,visible:entries.filter(p=>p.alt>=0).length};
     const named=entries.filter(p=>p.name&&p.alt>0);
     const picks=named.filter(p=>p.alt>12);
@@ -300,20 +322,21 @@ const Astro = (() => {
   }
 
   let lunarSheet, lunarKey;
-  function moonImage(c,diameter,lit,waxing) {
+  function moonImage(c,diameter,lit,angle) {
     const n=Math.min(900,Math.max(144,Math.ceil(diameter/2)*2));
-    const key=n+'/'+lit.toFixed(6)+'/'+waxing;
+    const key=n+'/'+lit.toFixed(6)+'/'+angle.toFixed(5);
     if (lunarKey===key) return lunarSheet;
     if (!lunarSheet) lunarSheet=c.canvas.ownerDocument.createElement('canvas');
     lunarSheet.width=lunarSheet.height=n;
     const context=lunarSheet.getContext('2d'), pixels=context.createImageData(n,n);
     const rgb=pixels.data, rock=albedo(n), r=n/2;
-    const lightZ=2*lit-1, lightX=Math.sqrt(1-lightZ*lightZ)*(waxing?1:-1);
+    const lightZ=2*lit-1, rho=Math.sqrt(Math.max(0,1-lightZ*lightZ));
+    const lightX=rho*Math.cos(angle),lightY=rho*Math.sin(angle);
     for(let k=0;k<rock.length;k++){
       if(!rock[k]) continue;
       const x=(k%n+.5-r)/r, y=(Math.floor(k/n)+.5-r)/r;
-      const z=Math.sqrt(Math.max(0,1-x*x-y*y)), angle=x*lightX+z*lightZ;
-      const solar=clamp(angle+.16*(rock[k]-.73)*(1-Math.abs(lightZ)));
+      const z=Math.sqrt(Math.max(0,1-x*x-y*y)), dot=x*lightX+y*lightY+z*lightZ;
+      const solar=clamp(dot+.16*(rock[k]-.73)*(1-Math.abs(lightZ)));
       const glow=rock[k]*(.16-.085*lit);
       const v=rock[k]*Math.pow(solar,.44)*(1.24-.2*z);
       rgb[4*k]=247*v+174*glow+6;
@@ -330,7 +353,8 @@ const Astro = (() => {
     c.save();
     c.shadowBlur=canvas.width*.04;
     c.shadowColor='rgba(255,227,183,'+(.08+.24*info.lit)+')';
-    c.drawImage(moonImage(c,canvas.width,info.lit,info.waxing),.055*side,.055*side,.89*side,.89*side);
+    c.translate(side/2,side/2); c.rotate(info.moonRoll);
+    c.drawImage(moonImage(c,canvas.width,info.lit,info.brightLimb-info.moonRoll),-.445*side,-.445*side,.89*side,.89*side);
     c.restore();
     return info;
   }
@@ -457,8 +481,7 @@ const Astro = (() => {
       halo(x,y,r*3,lunar?'#ffba865a':'#ffb75491');
       circle(x,y,r,lunar?'#192637':'#ffe5a4');
       if(lunar){
-        const s=info.waxing?1:-1;
-        c.save(); c.translate(x,y);c.scale(s*r,r);
+        c.save(); c.translate(x,y);c.rotate(Math.PI-info.moonAz*rad+info.brightLimb);c.scale(r,r);
         c.fillStyle='#ffe4b7'; c.beginPath();
         c.arc(0,0,1,-Math.PI/2,Math.PI/2);
         for(let j=0;j<=45;j++){
@@ -492,6 +515,6 @@ const Astro = (() => {
     return {targets,side};
   }
 
-  return Object.freeze({snapshot,sky,moon,positionMoon,horizon,siderealAt});
+  return Object.freeze({snapshot,sky,moon,positionSun,positionMoon,horizon,siderealAt,figures,lunarPole,limb});
 })();
 if(typeof module!=='undefined' && module.exports) module.exports=Astro;

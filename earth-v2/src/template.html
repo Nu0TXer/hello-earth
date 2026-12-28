@@ -27,7 +27,7 @@
 <div class="backdrop"><canvas id="stars" aria-hidden="true"></canvas></div>
 <header class="wrap"><a href="#top" class="brand" aria-label="生日观测手记 · Hello, Earth · 初见地球，回到顶部"><svg aria-hidden="true"><use href="#orbit"/></svg><span class="journal">生日观测手记</span><span class="wordmark" lang="en">Hello<span>,</span> <i>Earth</i></span></a>
 <nav><a href="#observations">星空与月相</a><a href="#past">科学年鉴</a><a href="#later">未来天象</a></nav>
-<button class="outline" id="save"><svg><use href="#down"/></svg>保存纪念卡</button></header>
+<div class="mastActions"><button class="voyage" data-journey="light"><svg><use href="#spark"/></svg>探索宇宙</button><button class="outline" id="save"><svg><use href="#down"/></svg>保存纪念卡</button></div></header>
 <main class="wrap" id="top">
 
 <section class="hero" id="hero" aria-label="一日回放">
@@ -41,7 +41,7 @@
 <form id="controls" autocomplete="off" novalidate>
 <div class="fields">
 <label>出生日期<span class="input"><input id="birthday" type="date" required min="1900-01-01" value="2000-01-01"></span></label>
-<label>出生地<span class="input"><svg><use href="#pin"/></svg><select id="where"></select></span></label>
+<label><span class="placeHead">出生地<button type="button" id="findCity" aria-label="搜索全球城市">搜索</button></span><span class="input"><svg><use href="#pin"/></svg><select id="where"></select></span></label>
 <label class="birthLabel">出生时间 <small>选填</small><span class="input"><input id="birth" type="time" step="60"></span></label>
 </div>
 <div class="fields" hidden id="custom"><label>纬度 °N<input type="number" required min="-90" max="90" id="latitude" step="any" value="39.90"></label>
@@ -83,6 +83,7 @@
 <div id="marks"></div></div>
 <div class="metrics"><div id="height"></div><div id="length"></div><label class="reduce"><input type="checkbox" id="reduce">减少动态效果</label></div>
 </section>
+<section id="voyages" aria-label="宇宙剧场"><div class="kicker"><i></i> A VOYAGE IN FIVE ACTS</div><div class="deckTitle"><h2>从初见地球，到遇见宇宙</h2><button class="textBtn" id="allActs">全部体验 ↗</button></div><div id="actCards"></div></section>
 <section id="count" class="rule">
 <div class="labelrow"><span class="kicker" id="since"></span><small id="today"></small></div>
 <div class="counts">
@@ -98,7 +99,7 @@
 <div class="heavens">
 <div class="lunar">
 <div class="moonbody"><canvas role="img" aria-label="月亮受光面示意图" id="moon"></canvas>
-<div><h3 id="phase"></h3><p id="illum"></p><p id="mooninfo"></p><small>月面方向为示意</small></div></div>
+<div><h3 id="phase"></h3><p id="illum"></p><p id="mooninfo"></p><small>亮边按当地地平线旋转，纹理为示意</small></div></div>
 <div class="horiz"><div>日出 <b id="rise"></b></div><div>日落 <b id="set"></b></div></div>
 <div class="weather"><h3>当天的天气</h3><p id="weather" aria-live="polite"></p>
 <button id="meteo" class="outline">查询天气 ↗</button> <a id="raw" class="source" target="_blank" rel="noopener noreferrer" hidden>打开原始数据 ↗</a>
@@ -129,8 +130,8 @@
 <footer class="rule"><details><summary>关于 <span lang="en">Hello, Earth</span> · 初见地球 &nbsp; ＋</summary>
 <p>海岸线取自 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>。光照基于所选时刻，地表颜色、灯光、云层和背景星野为艺术示意，未使用当天卫星影像。</p>
 <p>城市采用中心附近坐标和设备上的 IANA 历史时区数据。日期从 1900 年起，历史规则可能因设备版本而异。自定义时差固定，不自动切换夏令时。时间轴按真实经过的分钟等距显示。日出、日落以太阳中心高度 −0.833° 为准，入夜指太阳下降至 −6° 的民用暮光终点。升落时刻按分钟取近似值。<a href="https://aa.usno.navy.mil/faq/RST_defs" target="_blank" rel="noreferrer">美国海军天文台说明 ↗</a></p>
-<p>星图采用 300 颗亮星的近似星表，北上东左，中心为天顶。恒星与日月高度未加大气折射，月球已计视差。月面纹理与方向仅为示意。实际可见性还取决于云层、遮挡和光污染。<a href="https://hk.space.museum/sc/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-bright-stars.html" target="_blank" rel="noreferrer">亮星中英对照 ↗</a></p>
-<p>本页在设备上计算，不保存生日、出生时间或坐标。仅在主动查询天气后，向 <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo</a> 发送所需的 UTC 日期范围与坐标。历史再分析与近期模型均为网格估计，按出生地时区汇总。</p>
+<p>星图采用 300 颗亮星的近似星表，北上东左，中心为天顶。恒星与日月高度未加大气折射，月球已计视差。月面地形为示意，未计天平动。实际可见性还取决于云层、遮挡和光污染。<a href="https://hk.space.museum/sc/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-bright-stars.html" target="_blank" rel="noreferrer">亮星中英对照 ↗</a></p>
+<p>本页在设备上计算，不保存生日、出生时间或坐标。全球城市搜索只向 Open-Meteo 发送地名查询。宇宙剧场的按需卫星影像会向 NASA 发送所选日期和图层，轨道更新从 CelesTrak 获取。语音识别可能由浏览器服务在线处理，摄像头手势仅在本机分析。仅在主动查询天气后，向 <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo</a> 发送所需的 UTC 日期范围与坐标。历史再分析与近期模型均为网格估计，按出生地时区汇总。</p>
 <p>观测日食务必遵循 <a target="_blank" rel="noreferrer" href="https://science.nasa.gov/eclipses/safety/">NASA 安全指引 ↗</a>，不要直接看太阳。</p>
 </details><a href="#top">回到地球 ↑</a></footer></main>
 <dialog id="postcard" aria-label="纪念卡预览">
@@ -140,5 +141,18 @@
 <p class="fine" id="privacyNote"></p>
 <div><button class="outline" id="closeCard">关闭</button><a class="primary" id="cardLink" download="hello-earth.png">下载图片 ↓</a></div>
 <p class="fine">手机可长按图片保存。图片只在此设备上生成。</p>
+</dialog>
+<dialog id="citiesDialog" aria-labelledby="cityHeading">
+<h2 id="cityHeading">寻找你的城市</h2><form id="cityForm"><input id="cityQuery" type="search" maxlength="90" required placeholder="城市名称 · City" aria-label="城市名称"><button class="outline">联网搜索</button></form>
+<p class="fine">输入时先匹配内置城市。点击联网搜索会将城市名发给 Open-Meteo，地名来自 GeoNames。</p><div id="cityResults" aria-live="polite"></div><button class="textBtn" id="cityClose">关闭</button></dialog>
+<dialog id="atlas" aria-label="宇宙剧场 · Cosmic theatre">
+<section class="aTop"><button id="aMenu" aria-expanded="false"><svg><use href="#orbit"/></svg><span></span></button><span class="aBrand" lang="en">Hello<span>,</span> <i>Earth</i></span>
+<section class="aActions"><button id="aLang">EN</button><button id="aSound">♫</button><button id="aFocus">⛶</button><button id="aExtras">···</button><button id="aHome"></button><button id="aClose" aria-label="关闭 Close">×</button></section></section>
+<section id="aStation">
+<section id="aFrame"><canvas tabindex="0" id="aCanvas"></canvas><button id="aRestore">↙</button><output id="aBanner" hidden></output></section>
+<section id="aRail"><section class="aHeading"><small id="aChapter"></small><h2 id="aTitle"></h2><p id="aDesc"></p></section><section id="aPanel"></section></section>
+</section>
+<section class="aBottom"><button id="aPrevious">‹</button><button id="aPause">Ⅱ</button><output id="aInfo"></output><button id="aNext"></button></section>
+<section id="aDrawer" hidden></section><section id="aDevice" hidden></section>
 </dialog>
 <script>/*APP*/</script></body></html>

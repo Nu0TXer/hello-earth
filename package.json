@@ -1,6 +1,6 @@
 {
   "name": "hello-earth",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Hello, Earth · 初见地球，生日那天的光照与星空。",
   "scripts": {

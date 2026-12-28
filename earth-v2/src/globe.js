@@ -42,7 +42,7 @@ const Orb=(()=>{
     }
     return {map,depth,haze,rows,N,phi0,lam0};
   }
-  function paint(target,N,phi0,lam0,interactive,source=sun){
+  function paint(target,N,phi0,lam0,interactive,source=sun,lights=1){
     if(target.width!==N)target.width=target.height=N;
     const ctx=target.getContext('2d'),R=N/2;
     const img=ctx.createImageData(N,N),out=img.data,S=sin(phi0),C=cos(phi0);
@@ -58,7 +58,7 @@ const Orb=(()=>{
         const dot=x*sx+v+z*sz;
         let f=min(1,max(0,(dot+.16)*3.64));
         const dim=f*f*(3-2*f),illum=.065+dim*(.50+.63*sqrt(max(0,dot)));
-        const glow=night[u]*(1-dim),air=haze[i],edge=air*air*air*air*air,light=.25+.87*dim;
+        const glow=lights*night[u]*(1-dim),air=haze[i],edge=air*air*air*air*air,light=.25+.87*dim;
         const dawn=dim*(1-dim),alba=day[u];
         let shine=0;
         if(day[u+2]>alba*1.55&&dot>0){
@@ -112,5 +112,10 @@ const Orb=(()=>{
   cv.addEventListener('dblclick',reset);
   document.querySelector('#reset').onclick=()=>{takeOver();reset()};
   addEventListener('resize',()=>schedule());
-  return {update,reset,ready,portrait};
+  function sphere(target,size,latitude,longitude,ms,lights=1){
+    const solar=Chrono.sun(ms,{lat:0,lon:0});
+    return paint(target,size,latitude*rad,longitude*rad,false,
+      {dec:solar.dec*rad,lng:solar.lon*rad},lights);
+  }
+  return {update,reset,ready,portrait,sphere,textures:()=>({day,night,width:W,height:H})};
 })();

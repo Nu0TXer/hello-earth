@@ -442,5 +442,5 @@ const Future = (()=>{
     };
     return (featured||pick(list(birth,site,now)))?.focus||null;
   }
-  return Object.freeze({render,list,pick,calendar,refreshAt:()=>expiry});
+  return Object.freeze({render,list,pick,calendar,refreshAt:()=>expiry,solarElements:date=>solar[date]?.slice()});
 })();

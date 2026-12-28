@@ -22,7 +22,7 @@
     panel.hidden=value!=='custom';
     for(const el of panel.querySelectorAll('input'))el.disabled=panel.hidden;
     if(value==='same')return state.place;
-    if(panel.hidden)return Chrono.cities[+value];
+    if(panel.hidden)return value==='search'?externalPlace:Chrono.cities[+value];
     const [lat,lon,zone]=[...panel.querySelectorAll('input')].map(el=>{
       if(!el.checkValidity())throw RangeError('请检查纬度、经度和 UTC 时差。时差以 0.25 小时为单位。');
       return el.valueAsNumber;
@@ -334,7 +334,7 @@
   mode.addEventListener('change',e=>motion(e.matches));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   document.addEventListener('keydown',e=>{
-    if(!story||$('postcard').open)return;
+    if(!story||$('postcard').open||document.querySelector('dialog[open]'))return;
     if(e.key==='Escape')leave();
     if(e.code==='Space'&&e.target===document.body&&!ended){e.preventDefault();$('toggle').click()}
   });
@@ -357,6 +357,23 @@
     if(state.today!==yesterday)Almanac.render(state.iso,state.place,Date.now());
     if(Date.now()>=Future.refreshAt()||state.today!==yesterday)updateFuture();
   },60000);
+  let externalPlace;
+  window.Observatory={
+    visit(){
+      if(!refresh()){$('invalid').scrollIntoView({block:'center'});return null}
+      pause();
+      return {...state};
+    },
+    origin(){leave();$('hero').scrollIntoView({block:'start',behavior:'instant'})},
+    location(p){
+      externalPlace=Object.freeze(p);
+      for(const id of ['where','observer']){
+        $(id).querySelector('[value="search"]')?.remove();
+        $(id).add(new Option(p.name,'search'),$(id).options.length-1);
+      }
+      $('where').value='search';edited=true;refresh();updateFuture();
+    }
+  };
   motion(mode.matches);Sketch.backdrop();refresh();
   if(typeof IntersectionObserver==='function')new IntersectionObserver(entries=>{
     if(entries.some(e=>e.isIntersecting)&&state)syncSky(false);
